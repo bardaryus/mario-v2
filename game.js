@@ -243,6 +243,7 @@ class BreakablePlatform extends Platform {
     constructor(x, y, w, h, props = {}) {
         super(x, y, w, h, props);
         this.breakTimer = props.breakTime || 60; // frames
+        this._origBreakTimer = this.breakTimer; // for reset on death
         this.stepped = false;
     }
     update(player) {
@@ -323,17 +324,38 @@ class Enemy extends Hazard {
     constructor(x, y, w, h, props = {}) {
         super(x, y, w, h, props);
         this.startX = x;
+        this.startY = y;
         this.patrolDist = props.patrolDist || 100;
         this.speed = props.speed || 1;
         this.dir = 1;
         this.enemyType = props.enemyType || 'dog';
+        this.vy = 0;
     }
-    update(player) {
+    update(player, level) {
+        // Gravity
+        this.vy += 0.6;
+        this.y += this.vy;
+
+        // Land on solid platforms
+        if (level) {
+            for (let e of level.entities) {
+                if (!e.active || !e.solid || e === this) continue;
+                let prev = { x: this.x, y: this.y - this.vy, w: this.w, h: this.h };
+                if (rectIntersect(this, e) && this.vy > 0) {
+                    this.y = e.y - this.h;
+                    this.vy = 0;
+                }
+            }
+        }
+
+        // Deactivate if fallen off screen
+        if (this.y > 830) { this.active = false; return; }
+
         if (this.enemyType === 'guard' && Math.abs(player.x - this.x) < 300) {
             // Chase AI
             if (player.x > this.x) this.dir = 1;
             else this.dir = -1;
-            this.x += this.speed * 1.5 * this.dir; // run faster
+            this.x += this.speed * 1.5 * this.dir;
         } else {
             // Patrol
             this.x += this.speed * this.dir;
@@ -370,7 +392,8 @@ class Vehicle extends Hazard {
         super(x, y, w, h, props);
         this.speed = props.speed || -5;
         this.resetX = props.resetX || 3000;
-        this.spawnX = x;
+        this.spawnX = props.spawnX !== undefined ? props.spawnX : x;
+        this.x = this.spawnX; // start from the proper spawn point, not initial x
         this.color = props.color || '#34495e';
     }
     update() {
@@ -465,8 +488,14 @@ class Player {
             let levelFriction = level.globalFriction || 0.8;
             let currentFriction = this.grounded ? levelFriction : 0.95;
 
-            // Apply global wind
-            if (level.wind) this.vx += level.wind;
+            // Apply global wind (skip if wind would push player into the left wall)
+            if (level.wind) {
+                if (!(level.wind < 0 && this.x <= 0)) {
+                    this.vx += level.wind;
+                }
+            }
+            // Boost movement speed on wind levels so player can fight wind
+            if (level.wind && Math.abs(level.wind) > 0.5) this.speed = 1.5;
 
             if (keys.right) {
                 this.vx += this.speed;
@@ -546,7 +575,7 @@ class Player {
         }
 
         if (this.y > 800) die();
-        if (this.x < 0) this.x = 0;
+        if (this.x < 0) { this.x = 0; this.vx = 0; }
 
         // Goal Check
         if (rectIntersect(this, level.goal)) {
@@ -635,26 +664,30 @@ const levels = [
     },
     // L5: Rooftops
     {
-        title: "5. Bölüm", desc: "Tema: Çatılar\nRüzgara karşı diren!", bgColor: '#1a0b2e', wind: -1.2, globalFriction: 0.8,
-        goal: { x: 3300, y: 350, w: 50, h: 100 },
+        title: "5. Bölüm", desc: "Tema: Çatılar\nRüzgara karşı diren!", bgColor: '#1a0b2e', wind: -0.6, globalFriction: 0.8,
+        goal: { x: 3000, y: 320, w: 50, h: 100 },
         entities: [
             new Platform(0, 500, 500, 200, { colorTop: '#27ae60' }),
-            new Platform(600, 450, 200, 200, { colorTop: '#f4a460', colorBase: '#d2b48c', friction: 0.9 }),
-            new Enemy(650, 410, 40, 40, { color: '#8d6e63', enemyType: 'dog', patrolDist: 100, speed: 0.5 }),
-            new Platform(950, 380, 150, 300),
-            new MovingPlatform(1700, 400, 120, 20, { rangeY: 100, speed: 0.05 }),
-            new Platform(2000, 250, 150, 500, { colorTop: '#c0392b' }),
-            new Hazard(2050, 200, 10, 50, { type: 'antenna', color: '#7f8c8d' }),
-            new Hazard(2100, 200, 10, 50, { type: 'antenna', color: '#7f8c8d' }),
-            new Platform(2400, 350, 100, 400),
-            new Platform(2700, 200, 100, 500),
-            new Platform(3000, 300, 400, 400)
+            new Platform(600, 460, 180, 200, { colorTop: '#f4a460', colorBase: '#d2b48c' }),
+            new Enemy(620, 420, 40, 40, { color: '#8d6e63', enemyType: 'dog', patrolDist: 80, speed: 0.5 }),
+            new Platform(870, 420, 140, 300),           // +1: hafif yüksek
+            new Platform(1090, 390, 130, 300),          // +2: biraz daha yüksek
+            new Platform(1300, 390, 130, 300),          // +3: aynı seviye
+            new Platform(1500, 360, 120, 300),          // +4: biraz yüksek
+            new MovingPlatform(1700, 360, 120, 20, { rangeY: 80, speed: 0.04 }), // hareketli, aynı bölge
+            new Platform(1880, 350, 120, 300),          // +5: inişli platform
+            new Platform(2060, 360, 120, 300),          // +6
+            new Platform(2250, 340, 130, 300, { colorTop: '#c0392b' }), // çatı binası
+            new Hazard(2290, 295, 10, 45, { type: 'antenna', color: '#7f8c8d' }),
+            new Platform(2450, 360, 120, 300),
+            new Platform(2650, 340, 120, 300),
+            new Platform(2850, 330, 250, 300)           // son düzlük + goal
         ]
     },
     // L6: Traffic
     {
         title: "6. Bölüm", desc: "Tema: Trafik Ağı\nKorna çaldığında sersemlersin, dikkat et!", bgColor: '#0b001a', globalFriction: 0.8,
-        goal: { x: 3600, y: 400, w: 50, h: 100 },
+        goal: { x: 3450, y: 380, w: 50, h: 100 },
         entities: [
             new HonkTimer(200), // Honks every ~3.3s
             new Platform(0, 500, 300, 200, { colorTop: '#95a5a6' }),
@@ -666,31 +699,34 @@ const levels = [
             new Enemy(600, 460, 30, 40, { color: '#ecf0f1', enemyType: 'pedestrian', speed: 0.5, patrolDist: 50 }),
             new Enemy(1200, 460, 30, 40, { color: '#ecf0f1', enemyType: 'pedestrian', speed: 0.5, patrolDist: 50 }),
             new Enemy(2200, 460, 30, 40, { color: '#ecf0f1', enemyType: 'pedestrian', speed: 0.5, patrolDist: 50 }),
-            new Platform(2800, 400, 300, 300)
+            new Platform(2800, 400, 300, 300),   // yüksek platform
+            new Platform(3150, 410, 180, 300),   // köprü 1
+            new Platform(3380, 400, 200, 300)    // son düzlük + çıkış
         ]
     },
     // L7: Mall
     {
-        title: "7. Bölüm", desc: "Tema: Alışveriş Merkezi\nGüvenliğe yakalanma!", bgColor: '#ecf0f1', globalFriction: 0.94, // shiny floors
-        goal: { x: 3000, y: 150, w: 50, h: 100 },
+        title: "7. Bölüm", desc: "Tema: Alışveriş Merkezi\nGüvenliğe yakalanma!", bgColor: '#ecf0f1', globalFriction: 0.94,
+        goal: { x: 2980, y: 200, w: 50, h: 100 },
         entities: [
             new Platform(0, 500, 400, 200, { colorTop: '#bdc3c7', friction: 0.94 }),
             new Platform(400, 500, 400, 200, { conveyorSpeed: 2, colorTop: '#34495e' }), // band forward
-            new Enemy(900, 460, 40, 40, { color: '#34495e', enemyType: 'guard', patrolDist: 200, speed: 2 }),
+            new Enemy(900, 460, 40, 40, { color: '#34495e', enemyType: 'guard', patrolDist: 150, speed: 2 }),
             new Platform(800, 500, 400, 200, { colorTop: '#bdc3c7' }),
-            new MovingPlatform(1300, 450, 100, 20, { rangeY: 200, speed: 0.04, offset: Math.PI }), // Elev down
-            new MovingPlatform(1500, 250, 100, 20, { rangeY: 200, speed: 0.04 }), // Elev Up
-            new Platform(1700, 150, 300, 20, { conveyorSpeed: -3, colorTop: '#34495e' }), // backward band high up
-            new Platform(2100, 300, 200, 20, { colorTop: '#bdc3c7' }),
-            new Enemy(2200, 260, 40, 40, { color: '#34495e', enemyType: 'guard', patrolDist: 100, speed: 1.5 }),
-            new Platform(2500, 200, 150, 400, { colorTop: '#bdc3c7' }),
-            new Platform(2900, 250, 300, 300)
+            new MovingPlatform(1300, 450, 100, 20, { rangeY: 150, speed: 0.04, offset: Math.PI }), // Elev down
+            new MovingPlatform(1480, 300, 100, 20, { rangeY: 150, speed: 0.04 }),               // Elev Up
+            new Platform(1650, 200, 280, 20, { conveyorSpeed: -3, colorTop: '#34495e' }),        // backward band
+            new Platform(2000, 280, 200, 20, { colorTop: '#bdc3c7' }),                           // mid ledge
+            new Enemy(2050, 240, 40, 40, { color: '#34495e', enemyType: 'guard', patrolDist: 80, speed: 1.5 }),
+            new Platform(2270, 280, 180, 300, { colorTop: '#bdc3c7' }),                          // step up
+            new Platform(2500, 250, 180, 300, { colorTop: '#bdc3c7' }),                          // step
+            new Platform(2740, 230, 350, 300, { colorTop: '#bdc3c7' })                           // final safe zone
         ]
     },
     // L8: Power Outage
     {
         title: "8. Bölüm", desc: "Tema: Gece Sokakları\nEtraf çok karanlık!", bgColor: '#02000d', globalFriction: 0.8, isDark: true,
-        goal: { x: 3000, y: 350, w: 50, h: 100 },
+        goal: { x: 2950, y: 400, w: 50, h: 100 },
         entities: [
             new Platform(0, 500, 400, 200, { colorTop: '#34495e' }),
             new Platform(500, 400, 100, 300, { colorTop: '#34495e' }),
@@ -699,9 +735,10 @@ const levels = [
             new BreakablePlatform(1200, 450, 100, 20, { colorTop: '#95a5a6' }), // broken floor
             new BreakablePlatform(1350, 450, 100, 20, { colorTop: '#95a5a6', breakTime: 40 }),
             new Platform(1550, 350, 150, 300, { colorTop: '#34495e' }),
-            new Platform(1850, 500, 100, 200, { colorTop: '#34495e' }),
-            new MovingPlatform(2100, 450, 80, 20, { rangeX: 100, speed: 0.03 }),
-            new Platform(2500, 500, 300, 200, { colorTop: '#34495e' })
+            new Platform(1850, 460, 120, 200, { colorTop: '#34495e' }),
+            new MovingPlatform(2050, 430, 100, 20, { rangeX: 120, speed: 0.03 }),
+            new Platform(2300, 450, 200, 200, { colorTop: '#34495e' }),  // köprü
+            new Platform(2550, 440, 500, 200, { colorTop: '#34495e' })   // son düzlük + goal
         ]
     },
     // L9: Bridge
@@ -753,7 +790,21 @@ let damlaCutscene = { x: 3700, y: 406, w: 44, h: 44 }; // Will sit at end of lev
 function die() {
     deathCount++;
     deathCountSpan.innerText = deathCount;
-    startLevel(currentLevelIdx); // Reset current level
+    resetAllEntities(currentLevelData);
+    startLevel(currentLevelIdx, true); // fromDeath=true => skip intro
+}
+
+function resetAllEntities(levelData) {
+    if (!levelData) return;
+    for (let e of levelData.entities) {
+        e.active = true;
+        if (e.startX !== undefined) e.x = e.startX;
+        if (e.startY !== undefined) e.y = e.startY;
+        if (e instanceof MovingPlatform) { e.dx = 0; e.dy = 0; }
+        if (e instanceof Enemy) { e.x = e.startX; e.y = e.startY; e.dir = 1; e.vy = 0; }
+        if (e instanceof BreakablePlatform) { e.stepped = false; e.breakTimer = e._origBreakTimer || 60; }
+        if (e instanceof Vehicle) { e.x = e.spawnX; }
+    }
 }
 
 function levelComplete() {
@@ -796,26 +847,33 @@ function showDialogBox(text) {
     cutsceneDialog.classList.add('active');
 }
 
-function startLevel(idx) {
+function startLevel(idx, fromDeath = false) {
     if (idx >= levels.length) return;
     currentLevelData = levels[idx];
 
     playLevelMusic(idx);
 
-    gameState = 'LEVEL_INTRO';
-    levelTitle.innerText = currentLevelData.title;
-    levelDesc.innerText = currentLevelData.desc;
-    levelIntroScreen.classList.add('active');
-    uiOverlay.style.display = 'none'; // hide during intro
-
     player.reset();
     camera.x = 0;
 
-    setTimeout(() => {
-        levelIntroScreen.classList.remove('active');
+    if (fromDeath) {
+        // Ölünce direkt oynama moduna geç, intro gösterme
         gameState = 'PLAYING';
-        uiOverlay.style.display = 'block'; // show during gameplay
-    }, 2000);
+        uiOverlay.style.display = 'block';
+    } else {
+        // Yeni bölüme geçişte intro ekranını göster
+        gameState = 'LEVEL_INTRO';
+        levelTitle.innerText = currentLevelData.title;
+        levelDesc.innerText = currentLevelData.desc;
+        levelIntroScreen.classList.add('active');
+        uiOverlay.style.display = 'none'; // hide during intro
+
+        setTimeout(() => {
+            levelIntroScreen.classList.remove('active');
+            gameState = 'PLAYING';
+            uiOverlay.style.display = 'block'; // show during gameplay
+        }, 2000);
+    }
 }
 
 // -- Main Loop --
@@ -823,7 +881,7 @@ function update() {
     frameCount++;
     if (gameState === 'PLAYING') {
         for (let e of currentLevelData.entities) {
-            if (e.active) e.update(player);
+            if (e.active) e.update(player, currentLevelData);
         }
         player.update(currentLevelData);
 
@@ -1002,24 +1060,26 @@ function draw() {
     if (currentLevelData.isDark && gameState === 'PLAYING') {
         ctx.save();
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = 'rgba(0,0,0,0.98)';
+        ctx.fillStyle = 'rgba(0,0,0,0.92)'; // slightly less dark
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Cut out hole
+        // Cut out hole - bigger flashlight radius
         ctx.globalCompositeOperation = 'destination-out';
+        const lightR = 220; // was 120
         let gradient = ctx.createRadialGradient(
             player.x + player.w / 2 - camera.x,
             player.y + player.h / 2,
             10,
             player.x + player.w / 2 - camera.x,
             player.y + player.h / 2,
-            120
+            lightR
         );
         gradient.addColorStop(0, 'rgba(0,0,0,1)');
+        gradient.addColorStop(0.6, 'rgba(0,0,0,0.8)');
         gradient.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = gradient;
         ctx.beginPath();
-        ctx.arc(player.x + player.w / 2 - camera.x, player.y + player.h / 2, 120, 0, Math.PI * 2);
+        ctx.arc(player.x + player.w / 2 - camera.x, player.y + player.h / 2, lightR, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
     }
