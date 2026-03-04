@@ -44,14 +44,22 @@
         <!-- Cutscene Screen (For Final Level Dialogs) -->
         <div id="cutscene-dialog" class="cutscene-container">
             <p id="cutscene-text"></p>
+            <button id="cutscene-choice-btn" class="btn"
+                style="display: none; margin-top: 15px; font-size: 12px; border: 2px solid #fff; background-color: #34495e;">Hiç
+                gitmemiştim ki.</button>
         </div>
 
         <!-- Win/End Screen -->
         <div id="win-screen" class="screen overlay">
-            <h1 id="win-title">Continue together?</h1>
-            <p class="love-message" style="margin-top: 20px;">❤️</p>
-            <div class="dialog-buttons" style="margin-top: 30px;">
-                <button id="restart-btn" class="btn btn-yes" style="padding: 15px 30px; font-size: 14px;">Evet</button>
+            <h1 id="win-title" style="margin-bottom: 20px;">Birlikte devam?</h1>
+            <p class="love-message" style="margin-top: 10px; font-size: 16px;">Devamı gelecek...</p>
+            <p style="margin-top: 30px; font-size: 14px; color: #f1c40f; text-shadow: 2px 2px #000;">Yapan: Barış Sayın
+            </p>
+            <div class="dialog-buttons" style="margin-top: 40px; flex-direction: column; height: auto; gap: 15px;">
+                <button id="restart-btn" class="btn btn-yes"
+                    style="padding: 15px 30px; font-size: 14px; width: 220px;">Tekrar Oyna</button>
+                <button id="main-menu-btn" class="btn btn-no"
+                    style="padding: 15px 30px; font-size: 14px; width: 220px;">Ana Menü</button>
             </div>
         </div>
 

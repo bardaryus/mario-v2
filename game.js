@@ -370,19 +370,188 @@ class Enemy extends Hazard {
             ctx.font = '10px "Press Start 2P"';
             ctx.fillText("Hav!", this.x, this.y - 10);
         } else if (this.enemyType === 'guard') {
+            // Detailed Pixel Art Guard
+            let cx = this.x;
+            let cy = this.y;
+            let isRight = this.dir === 1;
+            let walkCycle = Math.sin(frameCount * 0.3);
+            let legOffset = walkCycle * 5;
+            let armOffset = -walkCycle * 4;
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.fillRect(cx + 6, cy + this.h - 2, 28, 2);
+
+            // Back Arm
+            ctx.fillStyle = '#1a252f';
+            ctx.fillRect(cx + 18 - (isRight ? armOffset : -armOffset), cy + 18, 8, 12);
+            ctx.fillStyle = '#f3acc'; // Hand
+            ctx.fillRect(cx + 18 - (isRight ? armOffset : -armOffset), cy + 30, 8, 4);
+
+            // Back Leg
             ctx.fillStyle = '#2c3e50';
-            ctx.fillRect(this.x, this.y, this.w, this.h);
-            ctx.fillStyle = '#f1c40f'; // badge
-            ctx.fillRect(this.x + this.w / 2 - 5, this.y + 10, 10, 10);
+            ctx.fillRect(cx + 14 - (isRight ? legOffset : -legOffset), cy + 32, 8, 12);
+            ctx.fillStyle = '#000'; // shoe
+            ctx.fillRect(cx + 12 - (isRight ? legOffset : -legOffset) + (isRight ? 2 : -2), cy + 44, 12, 4);
+
+            // Torso (Dark Blue uniform)
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(cx + 10, cy + 16, 20, 16);
+
+            // Shoulders/Epaulettes
+            ctx.fillStyle = '#f1c40f'; // yellow trims
+            ctx.fillRect(cx + 8, cy + 16, 4, 3);
+            ctx.fillRect(cx + 28, cy + 16, 4, 3);
+
+            // Head and Cap
+            ctx.fillStyle = '#f3acc'; // Skin Head (tan)
+            ctx.fillRect(cx + 12, cy + 6, 16, 10);
+
+            ctx.fillStyle = '#2980b9'; // Cap Body
+            ctx.fillRect(cx + 10, cy + 2, 20, 4);
+            ctx.fillStyle = '#1a252f'; // Cap Visor
+            ctx.fillRect(cx + (isRight ? 16 : 8), cy + 4, 16, 2);
+
+            // Badge on cap
+            ctx.fillStyle = '#f1c40f';
+            ctx.fillRect(cx + 18, cy + 1, 4, 4);
+
+            // Eye
             ctx.fillStyle = '#fff';
-            ctx.font = '10px "Press Start 2P"';
-            ctx.fillText("Hey!", this.x, this.y - 10);
+            ctx.fillRect(cx + (isRight ? 20 : 16), cy + 8, 4, 4);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(cx + (isRight ? 22 : 16), cy + 9, 2, 2);
+
+            // Mustache
+            ctx.fillStyle = '#7f8c8d';
+            ctx.fillRect(cx + (isRight ? 20 : 12), cy + 13, 8, 2);
+
+            // Front Leg
+            ctx.fillStyle = '#1a252f'; // pants front
+            ctx.fillRect(cx + 18 + (isRight ? legOffset : -legOffset), cy + 32, 8, 12);
+            ctx.fillStyle = '#000'; // shoe
+            ctx.fillRect(cx + 16 + (isRight ? legOffset : -legOffset) + (isRight ? 2 : -2), cy + 44, 12, 4);
+
+            // Front Arm
+            ctx.fillStyle = '#2c3e50'; // sleeve
+            ctx.fillRect(cx + 14 + (isRight ? armOffset : -armOffset), cy + 18, 8, 12);
+            ctx.fillStyle = '#f3acc'; // hand
+            ctx.fillRect(cx + 14 + (isRight ? armOffset : -armOffset), cy + 30, 8, 4);
+
+            // Chest Badge
+            ctx.fillStyle = '#f1c40f';
+            ctx.fillRect(cx + 20, cy + 20, 4, 4);
+
+            // Voice Text Bubble
+            if (this.dir !== 0 && frameCount % 60 < 40) { // simple blink
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px "Press Start 2P"';
+                ctx.fillText("Dur!", cx + 8, cy - 8);
+            }
+        } else if (this.enemyType === 'pedestrian') {
+            // Detailed Pixel Art Pedestrian
+            let cx = this.x;
+            let cy = this.y;
+
+            // Body parts mapping based on direction
+            let isRight = this.dir === 1;
+
+            // Walking animation offset for legs and arms
+            let walkCycle = Math.sin(frameCount * 0.2);
+            let legOffset = walkCycle * 4;
+            let armOffset = -walkCycle * 3; // opposite to leg
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.fillRect(cx + 4, cy + this.h - 2, 20, 2);
+
+            // Back Arm
+            ctx.fillStyle = '#2980b9'; // darker shirt sleeve
+            ctx.fillRect(cx + 12 - (isRight ? armOffset : -armOffset), cy + 16, 6, 10);
+            ctx.fillStyle = '#f39c12'; // hand
+            ctx.fillRect(cx + 12 - (isRight ? armOffset : -armOffset), cy + 26, 6, 4);
+
+            // Back Leg
+            ctx.fillStyle = '#2c3e50'; // dark pants
+            ctx.fillRect(cx + 10 - (isRight ? legOffset : -legOffset), cy + 28, 6, 10);
+            ctx.fillStyle = '#000'; // shoe
+            ctx.fillRect(cx + 10 - (isRight ? legOffset : -legOffset) + (isRight ? 2 : -2), cy + 38, 8, 4);
+
+            // Torso (Shirt)
+            ctx.fillStyle = this.color;
+            ctx.fillRect(cx + 6, cy + 14, 16, 14);
+
+            // Head and Hair
+            ctx.fillStyle = '#f1c40f'; // blonde/brownish hair
+            ctx.fillRect(cx + 8, cy + 2, 14, 6);
+            ctx.fillStyle = '#f39c12'; // Skin Head
+            ctx.fillRect(cx + 9, cy + 4, 12, 10);
+            ctx.fillStyle = '#f1c40f'; // hair bangs
+            ctx.fillRect(cx + (isRight ? 16 : 8), cy + 4, 4, 3);
+
+            // Eye
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(cx + (isRight ? 16 : 10), cy + 7, 4, 4);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(cx + (isRight ? 18 : 10), cy + 8, 2, 2);
+
+            // Front Leg
+            ctx.fillStyle = '#34495e'; // pants
+            ctx.fillRect(cx + 12 + (isRight ? legOffset : -legOffset), cy + 28, 6, 10);
+            ctx.fillStyle = '#000'; // shoe
+            ctx.fillRect(cx + 12 + (isRight ? legOffset : -legOffset) + (isRight ? 2 : -2), cy + 38, 8, 4);
+
+            // Front Arm
+            ctx.fillStyle = this.color; // shirt sleeve
+            ctx.fillRect(cx + 10 + (isRight ? armOffset : -armOffset), cy + 16, 6, 10);
+            ctx.fillStyle = '#f39c12'; // hand
+            ctx.fillRect(cx + 10 + (isRight ? armOffset : -armOffset), cy + 26, 6, 4);
+
         } else {
             ctx.fillStyle = this.color;
             ctx.fillRect(this.x, this.y, this.w, this.h);
             ctx.fillStyle = '#fff';
             ctx.font = '10px "Press Start 2P"';
             ctx.fillText("!", this.x, this.y - 10);
+        }
+    }
+}
+
+class StreetLamp extends Entity {
+    constructor(x, y, w, h, props = {}) {
+        super(x, y, w, h);
+        this.color = props.color || '#34495e'; // pole color
+        this.baseOn = true;
+        this.flickerTimer = 0;
+    }
+    update() {
+        this.flickerTimer++;
+        if (this.flickerTimer > 10) {
+            if (Math.random() < 0.05) this.baseOn = !this.baseOn;
+            if (Math.random() < 0.2) this.baseOn = true; // favors staying on
+            this.flickerTimer = 0;
+        }
+    }
+    draw(ctx) {
+        // draw pole
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x + this.w / 2 - 4, this.y, 8, this.h);
+
+        // draw lamp head
+        ctx.fillStyle = '#2c3e50';
+        ctx.fillRect(this.x + this.w / 2 - 15, this.y - 5, 30, 10);
+
+        // draw bulb
+        if (this.baseOn) {
+            ctx.fillStyle = '#f1c40f';
+            ctx.fillRect(this.x + this.w / 2 - 10, this.y - 2, 20, 6);
+            ctx.fillStyle = 'rgba(241, 196, 15, 0.3)';
+            ctx.beginPath();
+            ctx.arc(this.x + this.w / 2, this.y, 20, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillStyle = '#7f8c8d';
+            ctx.fillRect(this.x + this.w / 2 - 10, this.y - 2, 20, 6);
         }
     }
 }
@@ -395,6 +564,7 @@ class Vehicle extends Hazard {
         this.spawnX = props.spawnX !== undefined ? props.spawnX : x;
         this.x = this.spawnX; // start from the proper spawn point, not initial x
         this.color = props.color || '#34495e';
+        this.type = props.type || 'car';
     }
     update() {
         this.x += this.speed;
@@ -406,13 +576,79 @@ class Vehicle extends Hazard {
         this.x = this.spawnX;
     }
     draw(ctx) {
-        ctx.fillStyle = this.color;
-        ctx.fillRect(this.x, this.y, this.w, this.h);
-        ctx.fillStyle = '#f1c40f'; // headlights
-        if (this.speed < 0) {
-            ctx.fillRect(this.x, this.y + 10, 10, 10);
+        if (this.type === 'train') {
+            let sc = this.h / 10;
+            // Main Body
+            ctx.fillStyle = this.color;
+            ctx.fillRect(this.x, this.y, this.w, this.h);
+
+            // Roof / details
+            ctx.fillStyle = '#95a5a6';
+            ctx.fillRect(this.x, this.y - 4, this.w, 4);
+
+            // Windows
+            ctx.fillStyle = '#f1c40f'; // Bright light inside
+            for (let wx = 10; wx < this.w - 20; wx += 40) {
+                ctx.fillRect(this.x + wx, this.y + 10, 20, 15);
+            }
+
+            // Headlights / Taillights
+            ctx.fillStyle = this.speed < 0 ? '#f1c40f' : '#e74c3c';
+            ctx.fillRect(this.x, this.y + this.h - 15, 10, 10);
+
+            ctx.fillStyle = this.speed < 0 ? '#e74c3c' : '#f1c40f';
+            ctx.fillRect(this.x + this.w - 10, this.y + this.h - 15, 10, 10);
+
+            // Doors
+            ctx.fillStyle = '#7f8c8d';
+            for (let dx = 30; dx < this.w - 30; dx += 80) {
+                ctx.fillRect(this.x + dx, this.y + 5, 15, this.h - 5);
+            }
         } else {
-            ctx.fillRect(this.x + this.w - 10, this.y + 10, 10, 10);
+            // Pixel Art Car
+            // Main Body
+            ctx.fillStyle = this.color;
+            ctx.fillRect(this.x, this.y + 15, this.w, this.h - 15);
+
+            // Cabin (Top part)
+            ctx.fillStyle = this.color;
+            ctx.fillRect(this.x + 20, this.y, this.w - 40, 15);
+
+            // Windows
+            ctx.fillStyle = '#87CEEB'; // light blue tint
+            ctx.fillRect(this.x + 25, this.y + 2, 25, 13); // back/front window
+            ctx.fillRect(this.x + 55, this.y + 2, 35, 13); // middle window
+
+            // Wheels
+            ctx.fillStyle = '#111';
+            let wheelSize = 12;
+            ctx.beginPath();
+            ctx.arc(this.x + 25, this.y + this.h, wheelSize, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(this.x + this.w - 25, this.y + this.h, wheelSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Rims
+            ctx.fillStyle = '#bdc3c7';
+            ctx.beginPath();
+            ctx.arc(this.x + 25, this.y + this.h, wheelSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(this.x + this.w - 25, this.y + this.h, wheelSize / 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Headlights
+            ctx.fillStyle = '#f1c40f';
+            if (this.speed < 0) {
+                ctx.fillRect(this.x, this.y + 20, 8, 8); // Facing left
+                ctx.fillStyle = '#e74c3c'; // Taillight
+                ctx.fillRect(this.x + this.w - 5, this.y + 20, 5, 8);
+            } else {
+                ctx.fillRect(this.x + this.w - 8, this.y + 20, 8, 8); // Facing right
+                ctx.fillStyle = '#e74c3c'; // Taillight
+                ctx.fillRect(this.x, this.y + 20, 5, 8);
+            }
         }
     }
 }
@@ -640,7 +876,7 @@ const levels = [
             new Platform(500, 450, 300, 200, { colorTop: '#7f8c8d', conveyorSpeed: -2 }), // Reverse escal
             new Platform(900, 400, 200, 300),
             new Platform(1200, 550, 700, 50, { colorTop: '#34495e', colorBase: '#2c3e50' }), // Tracks lengthened
-            new Vehicle(1800, 500, 300, 50, { speed: -12, color: '#c0392b', spawnX: 2500, resetX: 1000 }), // Train (top at 500)
+            new Vehicle(1800, 500, 400, 50, { speed: -12, color: '#c0392b', spawnX: 2500, resetX: 1000, type: 'train' }), // Train
             new Platform(1950, 500, 150, 200), // First step from tracks
             new Platform(2250, 430, 150, 300), // Second step up (lowered from 350 to 430 so it's only a 70px vertical jump)
             new Platform(2550, 400, 200, 300, { conveyorSpeed: 3 }), // Fast escal
@@ -692,9 +928,9 @@ const levels = [
             new HonkTimer(200), // Honks every ~3.3s
             new Platform(0, 500, 300, 200, { colorTop: '#95a5a6' }),
             new Platform(400, 500, 2600, 200, { colorTop: '#34495e' }), // road
-            new Vehicle(800, 460, 120, 40, { speed: 8, color: '#f1c40f', spawnX: -100, resetX: 3500 }),
+            new Vehicle(800, 460, 120, 40, { speed: 8, color: '#f1c40f', spawnX: -600, resetX: 3500 }),
             new Vehicle(1400, 460, 120, 40, { speed: -9, color: '#e74c3c', spawnX: 3500, resetX: 300 }),
-            new Vehicle(2000, 460, 120, 40, { speed: 10, color: '#9b59b6', spawnX: -100, resetX: 3500 }),
+            new Vehicle(2000, 460, 120, 40, { speed: 10, color: '#9b59b6', spawnX: -1200, resetX: 3500 }),
             // "Pedestrians"
             new Enemy(600, 460, 30, 40, { color: '#ecf0f1', enemyType: 'pedestrian', speed: 0.5, patrolDist: 50 }),
             new Enemy(1200, 460, 30, 40, { color: '#ecf0f1', enemyType: 'pedestrian', speed: 0.5, patrolDist: 50 }),
@@ -729,15 +965,19 @@ const levels = [
         goal: { x: 2950, y: 400, w: 50, h: 100 },
         entities: [
             new Platform(0, 500, 400, 200, { colorTop: '#34495e' }),
+            new StreetLamp(150, 380, 40, 120),
             new Platform(500, 400, 100, 300, { colorTop: '#34495e' }),
             new Hazard(600, 450, 200, 200, { type: 'abyss', color: 'transparent' }), // open shaft
             new Platform(850, 450, 300, 200, { colorTop: '#34495e' }),
+            new StreetLamp(950, 330, 40, 120),
             new BreakablePlatform(1200, 450, 100, 20, { colorTop: '#95a5a6' }), // broken floor
             new BreakablePlatform(1350, 450, 100, 20, { colorTop: '#95a5a6', breakTime: 40 }),
             new Platform(1550, 350, 150, 300, { colorTop: '#34495e' }),
+            new StreetLamp(1600, 230, 40, 120),
             new Platform(1850, 460, 120, 200, { colorTop: '#34495e' }),
             new MovingPlatform(2050, 430, 100, 20, { rangeX: 120, speed: 0.03 }),
             new Platform(2300, 450, 200, 200, { colorTop: '#34495e' }),  // köprü
+            new StreetLamp(2400, 330, 40, 120),
             new Platform(2550, 440, 500, 200, { colorTop: '#34495e' })   // son düzlük + goal
         ]
     },
@@ -746,10 +986,10 @@ const levels = [
         title: "9. Bölüm", desc: "Tema: Asma Köprü\nKırılgan tahtalar ve sallanan zemin!", bgColor: '#110b29', globalFriction: 0.8, wind: 0.5,
         goal: { x: 3200, y: 350, w: 50, h: 100 },
         entities: [
-            new Platform(0, 500, 300, 200, { colorTop: '#e74c3c' }),
-            new BreakablePlatform(400, 450, 80, 20, { colorTop: '#8e44ad', breakTime: 30 }),
-            new BreakablePlatform(550, 400, 80, 20, { colorTop: '#8e44ad', breakTime: 30 }),
-            new Platform(700, 350, 100, 300, { colorTop: '#e74c3c' }),
+            new Platform(0, 500, 450, 200, { colorTop: '#34495e' }), // wider safe starting platform
+            new BreakablePlatform(500, 450, 80, 20, { colorTop: '#8e44ad', breakTime: 30 }),
+            new BreakablePlatform(650, 400, 80, 20, { colorTop: '#8e44ad', breakTime: 30 }),
+            new Platform(800, 350, 100, 300, { colorTop: '#e74c3c' }),
             // Swaying bridges
             new MovingPlatform(900, 350, 200, 20, { rangeY: 50, speed: 0.05 }), // Sways up/down
             new BreakablePlatform(1250, 300, 80, 20, { breakTime: 20 }), // fast drop
@@ -757,7 +997,7 @@ const levels = [
             new BreakablePlatform(1900, 350, 100, 20),
             new BreakablePlatform(2150, 450, 100, 20),
             new Platform(2400, 350, 100, 400),
-            new Platform(2800, 400, 400, 300, { colorTop: '#e74c3c' })
+            new Platform(2650, 400, 550, 300, { colorTop: '#e74c3c' })
         ]
     },
     // L10: Final
@@ -773,7 +1013,7 @@ const levels = [
             new MovingPlatform(1500, 300, 100, 20, { rangeX: 100 }),
             new Platform(1800, 450, 400, 200, { friction: 0.97, colorTop: '#e67e22' }), // slippery floor
             new Hazard(2000, 430, 40, 20, { type: 'spike' }),
-            new Platform(2400, 350, 100, 300),
+            new Platform(2320, 380, 100, 300),
             new MovingPlatform(2600, 250, 150, 20, { rangeY: 250, speed: 0.03 }), // huge elev
             new Platform(2900, 450, 1000, 200, { colorTop: '#9b59b6' }), // safe final stretch
         ]
@@ -808,6 +1048,8 @@ function resetAllEntities(levelData) {
 }
 
 function levelComplete() {
+    if (gameState === 'CUTSCENE' || gameState === 'WIN') return;
+
     if (currentLevelIdx === 9) {
         // Trigger Final Cutscene
         gameState = 'CUTSCENE';
@@ -815,26 +1057,14 @@ function levelComplete() {
         keys.left = false; keys.right = false; keys.up = false;
 
         // Sequence
-        setTimeout(() => { showDialogBox("Damla: Gerçekten geldin mi?"); }, 1000);
-        setTimeout(() => { showDialogBox("Barış: Hiç gitmemiştim ki."); }, 4000);
         setTimeout(() => {
-            // Trigger Hug Animation
-            cutsceneDialog.classList.remove('active');
-            let hugInterval = setInterval(() => {
-                if (player.x < damlaCutscene.x - 20) {
-                    player.x += 2;
-                } else if (player.x > damlaCutscene.x + 20) {
-                    player.x -= 2;
-                } else {
-                    clearInterval(hugInterval);
-                    // Open win screen
-                    setTimeout(() => {
-                        gameState = 'WIN';
-                        winScreen.classList.add('active');
-                    }, 1500);
-                }
-            }, 30);
-        }, 7000);
+            showDialogBox("Damla: Gerçekten geldin mi?");
+            setTimeout(() => {
+                const choiceBtn = document.getElementById('cutscene-choice-btn');
+                if (choiceBtn) choiceBtn.style.display = 'inline-block';
+            }, 1000);
+        }, 1000);
+
 
     } else {
         currentLevelIdx++;
@@ -993,11 +1223,174 @@ function drawCityLayer(ctx, offset, speedMulti, yOffset, baseColor, isFront, isN
     ctx.restore();
 }
 
+const parkBgImg = new Image();
+parkBgImg.src = 'park_bg.png';
+
+const consBgImg = new Image();
+consBgImg.src = 'construction_bg.png';
+
+const subwayBgImg = new Image();
+subwayBgImg.src = 'subway_bg.png';
+
+const rainyBgImg = new Image();
+rainyBgImg.src = 'rainy_street_bg.png';
+
+const rooftopsBgImg = new Image();
+rooftopsBgImg.src = 'rooftops_bg.png';
+
+const trafficBgImg = new Image();
+trafficBgImg.src = 'traffic_bg.png';
+
+const mallBgImg = new Image();
+mallBgImg.src = 'mall_bg.png';
+
+const nightStreetBgImg = new Image();
+nightStreetBgImg.src = 'night_street_bg.png';
+
+const bridgeBgImg = new Image();
+bridgeBgImg.src = 'bridge_bg.png';
+
+const endingBgImg = new Image();
+endingBgImg.src = 'ending_bg.png';
+
 function drawBackground(ctx, level) {
     ctx.fillStyle = level.bgColor || '#87CEEB';
     ctx.fillRect(camera.x, 0, canvas.width, canvas.height);
 
-    if (level.isDark) {
+    // Draw Rooftops Background for Level 5
+    if (level.title.includes("5. B")) {
+        if (rooftopsBgImg.complete && rooftopsBgImg.width > 0) {
+            let w = rooftopsBgImg.width;
+            let offset = (Math.floor(camera.x * 0.2)) % w;
+            ctx.drawImage(rooftopsBgImg, camera.x - offset, 0);
+            ctx.drawImage(rooftopsBgImg, camera.x - offset + w, 0);
+            ctx.drawImage(rooftopsBgImg, camera.x - offset + w * 2, 0);
+        }
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        for (let i = 0; i < 40; i++) {
+            let wx = (frameCount * 8 + i * 40) % canvas.width + camera.x;
+            let wy = (Math.sin(frameCount * 0.05 + i) * 20 + i * 15) % canvas.height;
+            ctx.fillRect(wx, wy, Math.random() * 15 + 10, 2);
+        }
+        return;
+    }
+
+    // Draw Park Background for Level 1
+    if (level.title.includes("1. B")) {
+        if (parkBgImg.complete && parkBgImg.width > 0) {
+            let w = parkBgImg.width;
+            let offset = (Math.floor(camera.x * 0.2)) % w;
+            ctx.drawImage(parkBgImg, camera.x - offset, canvas.height - parkBgImg.height);
+            ctx.drawImage(parkBgImg, camera.x - offset + w, canvas.height - parkBgImg.height);
+            ctx.drawImage(parkBgImg, camera.x - offset + w * 2, canvas.height - parkBgImg.height);
+        }
+        return;
+    }
+
+    // Draw Construction Background for Level 2
+    if (level.title.includes("2. B")) {
+        if (consBgImg.complete && consBgImg.width > 0) {
+            let w = consBgImg.width;
+            let offset = (Math.floor(camera.x * 0.2)) % w;
+            ctx.drawImage(consBgImg, camera.x - offset, canvas.height - consBgImg.height);
+            ctx.drawImage(consBgImg, camera.x - offset + w, canvas.height - consBgImg.height);
+            ctx.drawImage(consBgImg, camera.x - offset + w * 2, canvas.height - consBgImg.height);
+        }
+        return;
+    }
+
+    // Draw Subway Background for Level 3
+    if (level.title.includes("3. B")) {
+        if (subwayBgImg.complete && subwayBgImg.width > 0) {
+            let w = subwayBgImg.width;
+            let offset = (Math.floor(camera.x * 0.2)) % w;
+            ctx.drawImage(subwayBgImg, camera.x - offset, canvas.height - subwayBgImg.height);
+            ctx.drawImage(subwayBgImg, camera.x - offset + w, canvas.height - subwayBgImg.height);
+            ctx.drawImage(subwayBgImg, camera.x - offset + w * 2, canvas.height - subwayBgImg.height);
+        }
+        return;
+    }
+
+    // Draw Rainy Street Background for Level 4
+    if (level.title.includes("4. B")) {
+        if (rainyBgImg.complete && rainyBgImg.width > 0) {
+            let w = rainyBgImg.width;
+            let offset = (Math.floor(camera.x * 0.2)) % w;
+            ctx.drawImage(rainyBgImg, camera.x - offset, canvas.height - rainyBgImg.height);
+            ctx.drawImage(rainyBgImg, camera.x - offset + w, canvas.height - rainyBgImg.height);
+            ctx.drawImage(rainyBgImg, camera.x - offset + w * 2, canvas.height - rainyBgImg.height);
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+        for (let i = 0; i < 100; i++) {
+            let rx = (frameCount * 5 + i * 20) % canvas.width + camera.x;
+            let ry = (frameCount * 15 + i * 30) % canvas.height;
+            ctx.fillRect(rx, ry, 2, 10);
+        }
+        return;
+    }
+
+    // Draw Traffic Background for Level 6
+    if (level.title.includes("6. B")) {
+        if (trafficBgImg.complete && trafficBgImg.width > 0) {
+            let w = trafficBgImg.width;
+            let offset = (Math.floor(camera.x * 0.25)) % w;
+            ctx.drawImage(trafficBgImg, camera.x - offset, canvas.height - trafficBgImg.height);
+            ctx.drawImage(trafficBgImg, camera.x - offset + w, canvas.height - trafficBgImg.height);
+            ctx.drawImage(trafficBgImg, camera.x - offset + w * 2, canvas.height - trafficBgImg.height);
+        }
+        return;
+    }
+
+    // Draw Mall Background for Level 7
+    if (level.title.includes("7. B")) {
+        if (mallBgImg.complete && mallBgImg.width > 0) {
+            let w = mallBgImg.width;
+            let offset = (Math.floor(camera.x * 0.2)) % w;
+            ctx.drawImage(mallBgImg, camera.x - offset, canvas.height - mallBgImg.height);
+            ctx.drawImage(mallBgImg, camera.x - offset + w, canvas.height - mallBgImg.height);
+            ctx.drawImage(mallBgImg, camera.x - offset + w * 2, canvas.height - mallBgImg.height);
+        }
+        return;
+    }
+
+    // Draw Night Street Background for Level 8
+    if (level.title.includes("8. B")) {
+        if (nightStreetBgImg.complete && nightStreetBgImg.width > 0) {
+            let w = nightStreetBgImg.width;
+            let offset = (Math.floor(camera.x * 0.15)) % w;
+            ctx.drawImage(nightStreetBgImg, camera.x - offset, canvas.height - nightStreetBgImg.height);
+            ctx.drawImage(nightStreetBgImg, camera.x - offset + w, canvas.height - nightStreetBgImg.height);
+            ctx.drawImage(nightStreetBgImg, camera.x - offset + w * 2, canvas.height - nightStreetBgImg.height);
+        }
+        // let it drop down to also draw the neon windows and night grids if we want
+    }
+
+    // Draw Bridge Background for Level 9
+    if (level.title.includes("9. B")) {
+        if (bridgeBgImg.complete && bridgeBgImg.width > 0) {
+            let w = bridgeBgImg.width;
+            let offset = (Math.floor(camera.x * 0.2)) % w;
+            ctx.drawImage(bridgeBgImg, camera.x - offset, canvas.height - bridgeBgImg.height);
+            ctx.drawImage(bridgeBgImg, camera.x - offset + w, canvas.height - bridgeBgImg.height);
+            ctx.drawImage(bridgeBgImg, camera.x - offset + w * 2, canvas.height - bridgeBgImg.height);
+        }
+        return;
+    }
+
+    // Draw Ending Background for Level 10
+    if (level.title.includes("10. B")) {
+        if (endingBgImg.complete && endingBgImg.width > 0) {
+            let w = endingBgImg.width;
+            let offset = (Math.floor(camera.x * 0.1)) % w;
+            ctx.drawImage(endingBgImg, camera.x - offset, canvas.height - endingBgImg.height);
+            ctx.drawImage(endingBgImg, camera.x - offset + w, canvas.height - endingBgImg.height);
+            ctx.drawImage(endingBgImg, camera.x - offset + w * 2, canvas.height - endingBgImg.height);
+        }
+        return;
+    }
+
+    if (level.isDark && !level.title.includes("8. B")) {
         return; // No city in pitch black
     }
 
@@ -1006,16 +1399,6 @@ function drawBackground(ctx, level) {
     // Parallax CityScape (Slower speeds: 0.1 for back, 0.35 for front)
     drawCityLayer(ctx, camera.x, 0.1, 100, isNight ? '#1f1135' : 'rgba(0, 0, 0, 0.2)', false, isNight); // Back layer
     drawCityLayer(ctx, camera.x, 0.35, 0, isNight ? '#0c0f2a' : 'rgba(0, 0, 0, 0.3)', true, isNight); // Front layer
-
-    // Rain for Level 4
-    if (level.title.includes("4.")) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-        for (let i = 0; i < 100; i++) {
-            let rx = (frameCount * 5 + i * 20) % canvas.width + camera.x;
-            let ry = (frameCount * 15 + i * 30) % canvas.height;
-            ctx.fillRect(rx, ry, 2, 10);
-        }
-    }
 }
 
 function draw() {
@@ -1032,16 +1415,85 @@ function draw() {
 
     if (currentLevelIdx === 9) {
         drawDamla(ctx, damlaCutscene.x, damlaCutscene.y, damlaCutscene.w, damlaCutscene.h);
-        // Draw Door Graphic
+        // Detailed Pixel Art Door Graphic
         let gx = currentLevelData.goal.x, gy = currentLevelData.goal.y;
-        ctx.fillStyle = '#8e44ad';
+
+        // Shadow behind door for depth
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fillRect(gx + 2, gy + 2, currentLevelData.goal.w, currentLevelData.goal.h);
+
+        // Frame/Architrave
+        ctx.fillStyle = '#7f8c8d';
+        ctx.fillRect(gx - 4, gy - 4, currentLevelData.goal.w + 8, currentLevelData.goal.h + 4);
+
+        // Door Body (Wooden)
+        ctx.fillStyle = '#8d6e63';
         ctx.fillRect(gx, gy, currentLevelData.goal.w, currentLevelData.goal.h);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(gx + 35, gy + 50, 10, 10); // knob
+
+        // Door panels (indentations)
+        ctx.fillStyle = '#5d4037';
+        ctx.fillRect(gx + 10, gy + 10, currentLevelData.goal.w - 20, 30);
+        ctx.fillRect(gx + 10, gy + 50, currentLevelData.goal.w - 20, 40);
+
+        // Highlights for 3D effect
+        ctx.fillStyle = '#a1887f';
+        ctx.fillRect(gx + 10, gy + 10, 2, 30); // Left edge of top panel
+        ctx.fillRect(gx + 10, gy + 10, currentLevelData.goal.w - 20, 2); // Top edge 
+
+        // Knob
+        ctx.fillStyle = '#f1c40f'; // Brass knob base
+        ctx.fillRect(gx + 35, gy + 50, 8, 8);
+        ctx.fillStyle = '#f39c12'; // Knob shadow
+        ctx.fillRect(gx + 37, gy + 52, 4, 4);
+
+        // Little sign/plaque on door
+        ctx.fillStyle = '#bdc3c7';
+        ctx.fillRect(gx + 15, gy + 20, 20, 10);
+        ctx.fillStyle = '#e74c3c'; // red heart on plaque
+        ctx.fillRect(gx + 22, gy + 23, 6, 4);
+
     } else if (gameState !== 'CUTSCENE') {
         let gx = currentLevelData.goal.x, gy = currentLevelData.goal.y;
-        ctx.fillStyle = 'rgba(255, 215, 0, 0.5)';
-        ctx.fillRect(gx, gy, currentLevelData.goal.w, currentLevelData.goal.h);
+        let scale = 3;
+        let starX = gx + currentLevelData.goal.w / 2;
+        let starY = gy + currentLevelData.goal.h - 30; // Float near bottom of goal area
+
+        // Hover animation
+        starY += Math.sin(frameCount * 0.05) * 10;
+
+        ctx.save();
+        ctx.translate(starX, starY);
+
+        // Glow effect
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.3)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 25 + Math.sin(frameCount * 0.1) * 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pixel Art Star (approx 10x10 grid scaled up)
+        ctx.fillStyle = '#f1c40f'; // border/shadow
+        ctx.fillRect(-3 * scale, -5 * scale, 6 * scale, 10 * scale);
+        ctx.fillRect(-5 * scale, -1 * scale, 10 * scale, 3 * scale);
+        ctx.fillRect(-4 * scale, 2 * scale, 8 * scale, 2 * scale);
+        ctx.fillRect(-2 * scale, 4 * scale, 4 * scale, 2 * scale);
+
+        ctx.fillStyle = '#f1c40f'; // Darker yellow outline
+        ctx.fillRect(-2 * scale, -6 * scale, 4 * scale, 1 * scale); // top tip
+        ctx.fillRect(-6 * scale, -2 * scale, 1 * scale, 3 * scale); // left tip
+        ctx.fillRect(5 * scale, -2 * scale, 1 * scale, 3 * scale); // right tip
+        ctx.fillRect(-4 * scale, 5 * scale, 2 * scale, 2 * scale); // bot left tip
+        ctx.fillRect(2 * scale, 5 * scale, 2 * scale, 2 * scale); // bot right tip
+
+        ctx.fillStyle = '#fce5cd'; // inner bright yellow
+        ctx.fillRect(-2 * scale, -4 * scale, 4 * scale, 8 * scale);
+        ctx.fillRect(-4 * scale, 0 * scale, 8 * scale, 2 * scale);
+
+        ctx.fillStyle = '#fff'; // shine
+        ctx.fillRect(-1 * scale, -3 * scale, 1 * scale, 2 * scale);
+
+        ctx.restore();
+
+        // Text
         ctx.fillStyle = '#fff';
         ctx.font = '10px "Press Start 2P"';
         ctx.fillText("Çıkış", gx, gy - 10);
@@ -1065,22 +1517,28 @@ function draw() {
 
         // Cut out hole - bigger flashlight radius
         ctx.globalCompositeOperation = 'destination-out';
-        const lightR = 220; // was 120
-        let gradient = ctx.createRadialGradient(
-            player.x + player.w / 2 - camera.x,
-            player.y + player.h / 2,
-            10,
-            player.x + player.w / 2 - camera.x,
-            player.y + player.h / 2,
-            lightR
-        );
-        gradient.addColorStop(0, 'rgba(0,0,0,1)');
-        gradient.addColorStop(0.6, 'rgba(0,0,0,0.8)');
-        gradient.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(player.x + player.w / 2 - camera.x, player.y + player.h / 2, lightR, 0, Math.PI * 2);
-        ctx.fill();
+
+        // We only punch holes for StreetLamps now, player has no light
+
+        // Punch holes for StreetLamps
+        if (currentLevelData.entities) {
+            for (let e of currentLevelData.entities) {
+                if (e instanceof StreetLamp && e.baseOn) {
+                    let lampX = e.x + e.w / 2 - camera.x;
+                    let lampY = e.y - 5;
+                    let lampR = 250; // light radius
+                    let lGrad = ctx.createRadialGradient(lampX, lampY, 10, lampX, lampY, lampR);
+                    lGrad.addColorStop(0, 'rgba(0,0,0,1)');
+                    lGrad.addColorStop(0.5, 'rgba(0,0,0,0.5)');
+                    lGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = lGrad;
+                    ctx.beginPath();
+                    ctx.arc(lampX, lampY, lampR, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
         ctx.restore();
     }
 }
@@ -1126,8 +1584,68 @@ restartBtn.addEventListener('click', () => {
     currentLevelIdx = 0;
     deathCount = 0;
     deathCountSpan.innerText = deathCount;
+    if (musicInterval) clearInterval(musicInterval);
+    stopCreditsMusic();
     startLevel(0);
 });
+
+const mainMenuBtn = document.getElementById('main-menu-btn');
+if (mainMenuBtn) {
+    mainMenuBtn.addEventListener('click', () => {
+        winScreen.classList.remove('active');
+        if (musicInterval) clearInterval(musicInterval);
+        stopCreditsMusic();
+        gameState = 'START';
+        startScreen.classList.add('active');
+        deathCount = 0;
+        deathCountSpan.innerText = deathCount;
+        uiOverlay.style.display = 'none';
+        camera.x = 0;
+    });
+}
+
+
+let creditsAudio = new Audio('jana_maryam.mp3');
+creditsAudio.loop = true;
+
+function playCreditsMusic() {
+    if (musicInterval) clearInterval(musicInterval);
+    creditsAudio.currentTime = 0;
+    creditsAudio.play().catch(e => console.log("Otomatik müzik çalma tarayıcı tarafından engellendi:", e));
+}
+
+function stopCreditsMusic() {
+    creditsAudio.pause();
+    creditsAudio.currentTime = 0;
+}
+
+const cutsceneChoiceBtn = document.getElementById('cutscene-choice-btn');
+if (cutsceneChoiceBtn) {
+    cutsceneChoiceBtn.addEventListener('click', () => {
+        cutsceneChoiceBtn.style.display = 'none';
+        showDialogBox("Barış: Hiç gitmemiştim ki.");
+
+        setTimeout(() => {
+            // Trigger Hug Animation
+            cutsceneDialog.classList.remove('active');
+            let hugInterval = setInterval(() => {
+                if (player.x < damlaCutscene.x - 20) {
+                    player.x += 2;
+                } else if (player.x > damlaCutscene.x + 20) {
+                    player.x -= 2;
+                } else {
+                    clearInterval(hugInterval);
+                    // Open win screen with romantic music
+                    setTimeout(() => {
+                        gameState = 'WIN';
+                        winScreen.classList.add('active');
+                        playCreditsMusic();
+                    }, 1500);
+                }
+            }, 30);
+        }, 2000);
+    });
+}
 
 // Initialization
 gameLoop();

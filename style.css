@@ -59,6 +59,26 @@ canvas {
     pointer-events: all;
 }
 
+#start-screen {
+    background: url('autumn_main_menu_bg.png') center center;
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#start-screen h1 {
+    color: #fff;
+    text-shadow: 2px 2px 0px #ff4b72, -2px -2px 0px #ff4b72, 2px -2px 0px #ff4b72, -2px 2px 0px #ff4b72;
+}
+
+#start-screen p {
+    color: #333;
+    text-shadow: 1px 1px 2px #fff;
+    font-weight: bold;
+}
+
 h1 {
     font-size: 20px;
     color: #ff4b72;
@@ -290,6 +310,7 @@ p {
 
 .cutscene-container.active {
     opacity: 1;
+    pointer-events: auto;
 }
 
 #cutscene-text {
@@ -311,5 +332,36 @@ p {
 
     100% {
         opacity: 0;
+    }
+}
+
+#win-screen {
+    background: #0b001a url('rainy_city.png') repeat-x center bottom;
+    background-size: auto 100%;
+    animation: scrollCity 40s linear infinite;
+}
+
+#win-screen h1 {
+    color: #fff;
+    text-shadow: 2px 2px 0px #e74c3c, -2px -2px 0px #e74c3c, 2px -2px 0px #e74c3c, -2px 2px 0px #e74c3c;
+}
+
+#win-screen p {
+    color: #fff;
+    text-shadow: 1px 1px 2px #000;
+}
+
+#win-screen .love-message {
+    color: #ff1493;
+    text-shadow: none;
+}
+
+@keyframes scrollCity {
+    from {
+        background-position: 0 bottom;
+    }
+
+    to {
+        background-position: -1920px bottom;
     }
 }
